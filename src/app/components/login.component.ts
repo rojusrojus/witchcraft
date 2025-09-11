@@ -12,13 +12,13 @@ import {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],   // ✅ no CommonModule needed
+  imports: [FormsModule],
   template: `
     <!-- Login -->
     <h2>Login</h2>
     <form (ngSubmit)="signInUser()">
-      <input [(ngModel)]="username" name="username" placeholder="Email" />
-      <input [(ngModel)]="password" name="password" type="password" placeholder="Password" />
+      <input [(ngModel)]="username" name="username" placeholder="Email or Username" required />
+      <input [(ngModel)]="password" name="password" type="password" placeholder="Password" required />
       <button type="submit">Login</button>
     </form>
     <button (click)="showForgotPasswordForm = true">Forgot Password?</button>
@@ -26,10 +26,39 @@ import {
     <!-- Sign Up -->
     <h2>Sign Up</h2>
     <form (ngSubmit)="signUpUser()">
-      <input [(ngModel)]="newUsername" name="newUsername" placeholder="Email" />
-      <input [(ngModel)]="newPassword" name="newPassword" type="password" placeholder="Password" />
-      <button type="submit">Sign Up</button>
+      <label>Username</label>
+      <input [(ngModel)]="newUsername" name="newUsername" placeholder="Enter username" required />
+
+      <label>Email address</label>
+      <input [(ngModel)]="newEmail" name="newEmail" placeholder="name@host.com" type="email" required />
+
+      <label>Password</label>
+      <input
+        [(ngModel)]="newPassword"
+        name="newPassword"
+        placeholder="Enter password"
+        [type]="showPassword ? 'text' : 'password'"
+        required
+      />
+
+      <label>Confirm password</label>
+      <input
+        [(ngModel)]="confirmPassword"
+        name="confirmPassword"
+        placeholder="Reenter password"
+        [type]="showPassword ? 'text' : 'password'"
+        required
+      />
+
+      <div>
+        <input type="checkbox" [(ngModel)]="showPassword" name="showPassword" />
+        <label>Show password</label>
+      </div>
+
+      <button type="submit">Sign up</button>
     </form>
+
+    <p>Have an account already? <a href="/login">Sign in</a></p>
 
     <!-- Confirm Sign Up -->
     @if (awaitingConfirmation) {
@@ -69,7 +98,10 @@ export class LoginComponent {
 
   // signup
   newUsername = '';
+  newEmail = '';
   newPassword = '';
+  confirmPassword = '';
+  showPassword = false;
   confirmationCode = '';
   awaitingConfirmation = false;
 
@@ -92,11 +124,20 @@ export class LoginComponent {
   }
 
   async signUpUser() {
+    if (this.newPassword !== this.confirmPassword) {
+      alert("Passwords don't match!");
+      return;
+    }
+
     try {
       await signUp({
         username: this.newUsername,
         password: this.newPassword,
-        options: { userAttributes: { email: this.newUsername } }
+        options: {
+          userAttributes: {
+            email: this.newEmail
+          }
+        }
       });
       console.log('✅ Sign up success, waiting for confirmation');
       this.awaitingConfirmation = true;
