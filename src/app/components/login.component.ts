@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import {
   signIn,
   signUp,
@@ -13,7 +12,7 @@ import {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule],   // ✅ no CommonModule needed
   template: `
     <!-- Login -->
     <h2>Login</h2>
@@ -33,28 +32,34 @@ import {
     </form>
 
     <!-- Confirm Sign Up -->
-    <div *ngIf="awaitingConfirmation">
-      <h3>Confirm Your Account</h3>
-      <p>We sent a code to your email. Enter it below:</p>
-      <input [(ngModel)]="confirmationCode" name="confirmationCode" placeholder="Confirmation Code" />
-      <button (click)="confirmUser()">Confirm</button>
-      <button (click)="resendCode()">Resend Code</button>
-    </div>
+    @if (awaitingConfirmation) {
+      <div>
+        <h3>Confirm Your Account</h3>
+        <p>We sent a code to your email. Enter it below:</p>
+        <input [(ngModel)]="confirmationCode" name="confirmationCode" placeholder="Confirmation Code" />
+        <button (click)="confirmUser()">Confirm</button>
+        <button (click)="resendCode()">Resend Code</button>
+      </div>
+    }
 
     <!-- Forgot Password -->
-    <div *ngIf="showForgotPasswordForm && !awaitingPasswordReset">
-      <h3>Reset Password</h3>
-      <input [(ngModel)]="forgotUsername" name="forgotUsername" placeholder="Email" />
-      <button (click)="sendResetCode()">Send Reset Code</button>
-    </div>
+    @if (showForgotPasswordForm && !awaitingPasswordReset) {
+      <div>
+        <h3>Reset Password</h3>
+        <input [(ngModel)]="forgotUsername" name="forgotUsername" placeholder="Email" />
+        <button (click)="sendResetCode()">Send Reset Code</button>
+      </div>
+    }
 
     <!-- Enter Reset Code -->
-    <div *ngIf="awaitingPasswordReset">
-      <h3>Enter Reset Code</h3>
-      <input [(ngModel)]="resetCode" name="resetCode" placeholder="Reset Code" />
-      <input [(ngModel)]="newResetPassword" name="newResetPassword" type="password" placeholder="New Password" />
-      <button (click)="confirmNewPassword()">Confirm New Password</button>
-    </div>
+    @if (awaitingPasswordReset) {
+      <div>
+        <h3>Enter Reset Code</h3>
+        <input [(ngModel)]="resetCode" name="resetCode" placeholder="Reset Code" />
+        <input [(ngModel)]="newResetPassword" name="newResetPassword" type="password" placeholder="New Password" />
+        <button (click)="confirmNewPassword()">Confirm New Password</button>
+      </div>
+    }
   `
 })
 export class LoginComponent {
@@ -151,7 +156,7 @@ export class LoginComponent {
       this.showForgotPasswordForm = false;
       alert('Password reset successful! Please log in with your new password.');
     } catch (err) {
-      console.error('❌ Error confirming new password', err);
+      console.error('❌ Error resetting password', err);
       alert('Error resetting password: ' + (err as any).message);
     }
   }
