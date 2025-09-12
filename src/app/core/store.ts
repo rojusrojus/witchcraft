@@ -1,37 +1,46 @@
-// src/app/core/store.ts
-import { BehaviorSubject, Observable } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { createReducer, on, createAction, props } from '@ngrx/store';
 
-export class Store<T extends object> {
-  private state$: BehaviorSubject<T>;
+// --- Actions ---
+export const loginSuccess = createAction(
+  '[Auth] Login Success',
+  props<{ username: string; attributes: Record<string, string> }>()
+);
 
-  constructor(initialState: T) {
-    this.state$ = new BehaviorSubject<T>(initialState);
-  }
+export const logout = createAction('[Auth] Logout');
 
-  // Get the whole state
-  get value(): T {
-    return this.state$.getValue();
-  }
+export const authError = createAction(
+  '[Auth] Error',
+  props<{ message: string }>()
+);
 
-  // Observable for the whole state
-  select$(): Observable<T> {
-    return this.state$.asObservable().pipe(distinctUntilChanged());
-  }
-
-  // Select a slice of state by key
-  select<K extends keyof T>(key: K): Observable<T[K]> {
-    return this.state$.pipe(
-      map((state) => state[key]),
-      distinctUntilChanged()
-    );
-  }
-
-  // Update state
-  setState(nextState: Partial<T>): void {
-    this.state$.next({
-      ...this.value,
-      ...nextState,
-    });
-  }
+// --- State ---
+export interface AuthState {
+  isLoggedIn: boolean;
+  user?: {
+    username: string;
+    attributes: Record<string, string>;
+  };
+  error?: string;
 }
+
+export const initialAuthState: AuthState = {
+  isLoggedIn: false,
+  user: undefined,
+  error: undefined
+};
+
+// --- Reducer ---
+export const authReducer = createReducer(
+  initialAuthState,
+  on(loginSuccess, (state, { username, attributes }) => ({
+    ...state,
+    isLoggedIn: true,
+    user: { username, attributes },
+    error: undefined
+  })),
+  on(logout, () => initialAuthState),
+  on(authError, (state, { message }) => ({
+    ...state,
+    error: message
+  }))
+);

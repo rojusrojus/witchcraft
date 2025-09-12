@@ -1,12 +1,17 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
-import { FormsModule } from '@angular/forms';
+import { authReducer } from './core/store';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    importProvidersFrom(FormsModule)
+    provideStore({ auth: authReducer }),
+    provideEffects([]),
+    provideStoreDevtools({ maxAge: 25 })
   ]
 };
