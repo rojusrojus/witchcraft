@@ -9,10 +9,10 @@ import {
 } from 'aws-amplify/auth';
 
 @Component({
-  selector: 'app-login',
+    selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
-  template: `
+    imports: [FormsModule],
+    template: `
     <h2>Login</h2>
     <form (ngSubmit)="signInUser()">
       <input [(ngModel)]="username" name="username" placeholder="Email or Username" required />

@@ -10,10 +10,10 @@ import {
 } from 'aws-amplify/auth';
 
 @Component({
-  selector: 'app-signup',
-  standalone: true,
-  imports: [FormsModule],
-  template: `
+    selector: 'app-signup',
+    standalone: true,
+    imports: [FormsModule],
+    template: `
     <h2>Sign Up</h2>
     <form (ngSubmit)="signUpUser()">
       <label>Username</label>

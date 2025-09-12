@@ -3,10 +3,10 @@ import { RouterOutlet, Router, RouterLink } from '@angular/router';
 import { AuthService } from './services/auth.service';
 
 @Component({
-  selector: 'app-root',
+    selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
-  template: `
+    imports: [RouterOutlet, RouterLink],
+    template: `
     <nav>
       <ul>
         @if (!(isLoggedIn)) {
@@ -22,7 +22,7 @@ import { AuthService } from './services/auth.service';
 
     <router-outlet></router-outlet>
   `,
-  styles: [`
+    styles: [`
     nav {
       background: #f3f3f3;
       padding: 0.75rem;
