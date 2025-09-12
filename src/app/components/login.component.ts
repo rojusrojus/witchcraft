@@ -1,6 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { signIn, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
+import { Router } from '@angular/router';
+import {
+  signIn,
+  resetPassword,
+  confirmResetPassword,
+  getCurrentUser
+} from 'aws-amplify/auth';
 
 @Component({
   selector: 'app-login',
@@ -35,7 +41,7 @@ import { signIn, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
     }
   `
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   username = '';
   password = '';
 
@@ -45,13 +51,20 @@ export class LoginComponent {
   resetCode = '';
   newResetPassword = '';
 
+  constructor(private router: Router) {}
+
+  async ngOnInit() {
+    try {
+      await getCurrentUser();
+      this.router.navigate(['/home']); // ✅ already logged in
+    } catch {}
+  }
+
   async signInUser() {
     try {
-      const user = await signIn({ username: this.username, password: this.password });
-      console.log('✅ Signed in', user);
-      window.location.href = '/home';
+      await signIn({ username: this.username, password: this.password });
+      this.router.navigate(['/home']);
     } catch (err) {
-      console.error('❌ Sign in error', err);
       alert('Error signing in: ' + (err as any).message);
     }
   }
@@ -59,11 +72,9 @@ export class LoginComponent {
   async sendResetCode() {
     try {
       await resetPassword({ username: this.forgotUsername });
-      console.log('📨 Reset code sent');
       this.awaitingPasswordReset = true;
       alert('We sent a reset code to your email.');
     } catch (err) {
-      console.error('❌ Error sending reset code', err);
       alert('Error sending reset code: ' + (err as any).message);
     }
   }
@@ -75,12 +86,10 @@ export class LoginComponent {
         confirmationCode: this.resetCode,
         newPassword: this.newResetPassword
       });
-      console.log('✅ Password reset successful');
       this.awaitingPasswordReset = false;
       this.showForgotPasswordForm = false;
-      alert('Password reset successful! Please log in with your new password.');
+      alert('Password reset successful! Please log in.');
     } catch (err) {
-      console.error('❌ Error resetting password', err);
       alert('Error resetting password: ' + (err as any).message);
     }
   }
