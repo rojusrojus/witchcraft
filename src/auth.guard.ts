@@ -1,12 +1,16 @@
 import { CanActivateFn } from '@angular/router';
-import { getCurrentUser } from 'aws-amplify/auth';
+import { inject } from '@angular/core';
+import { AuthService } from './app/services/auth.service';
 
 export const authGuard: CanActivateFn = async () => {
-  try {
-    await getCurrentUser();
-    return true;
-  } catch {
-    window.location.href = '/login';
-    return false;
-  }
+  const authService = inject(AuthService);
+  await authService.checkUser(); // refresh state
+
+  let loggedIn: boolean;
+  authService.isLoggedIn$.subscribe((state) => (loggedIn = state));
+
+  if (loggedIn!) return true;
+
+  window.location.href = '/login';
+  return false;
 };
