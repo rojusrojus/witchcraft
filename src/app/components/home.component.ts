@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';   // ✅ Router + RouterModule
 import { signOut } from 'aws-amplify/auth';
 
 @Component({
   selector: 'app-home',
   standalone: true,
+  imports: [RouterModule],  // ✅ add RouterModule
   template: `
     <h1>Welcome Home 🎉</h1>
     <button (click)="logout()">Logout</button>

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';   // ✅ Router + RouterModule
 import {
   signUp,
   confirmSignUp,
@@ -10,10 +10,10 @@ import {
 } from 'aws-amplify/auth';
 
 @Component({
-    selector: 'app-signup',
-    standalone: true,
-    imports: [FormsModule],
-    template: `
+  selector: 'app-signup',
+  standalone: true,
+  imports: [FormsModule, RouterModule],  // ✅ add RouterModule
+  template: `
     <h2>Sign Up</h2>
     <form (ngSubmit)="signUpUser()">
       <label>Username</label>
@@ -56,7 +56,7 @@ export class SignupComponent implements OnInit {
   async ngOnInit() {
     try {
       await getCurrentUser();
-      this.router.navigate(['/home']); // ✅ already logged in
+      this.router.navigate(['/home']); // already logged in
     } catch {}
   }
 
@@ -80,10 +80,7 @@ export class SignupComponent implements OnInit {
   async confirmUser() {
     try {
       await confirmSignUp({ username: this.newUsername, confirmationCode: this.confirmationCode });
-
-      // ✅ auto sign-in after confirm
       await signIn({ username: this.newUsername, password: this.newPassword });
-
       this.router.navigate(['/home']);
     } catch (err) {
       alert('Error confirming: ' + (err as any).message);

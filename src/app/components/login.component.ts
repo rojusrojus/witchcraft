@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';   // ✅ Router + RouterModule
 import {
   signIn,
   resetPassword,
@@ -9,10 +9,10 @@ import {
 } from 'aws-amplify/auth';
 
 @Component({
-    selector: 'app-login',
+  selector: 'app-login',
   standalone: true,
-    imports: [FormsModule],
-    template: `
+  imports: [FormsModule, RouterModule],  // ✅ add RouterModule
+  template: `
     <h2>Login</h2>
     <form (ngSubmit)="signInUser()">
       <input [(ngModel)]="username" name="username" placeholder="Email or Username" required />
@@ -56,7 +56,7 @@ export class LoginComponent implements OnInit {
   async ngOnInit() {
     try {
       await getCurrentUser();
-      this.router.navigate(['/home']); // ✅ already logged in
+      this.router.navigate(['/home']); // redirect if already logged in
     } catch {}
   }
 
