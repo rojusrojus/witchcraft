@@ -1,17 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';   // ✅ Router + RouterModule
+import { Router, RouterModule } from '@angular/router';
+import { Store } from '@ngrx/store';
 import {
   signIn,
   resetPassword,
   confirmResetPassword,
-  getCurrentUser
+  getCurrentUser,
+  fetchUserAttributes
 } from 'aws-amplify/auth';
+import { loginSuccess, authError } from '../core/store';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterModule],  // ✅ add RouterModule
+  imports: [FormsModule, RouterModule],
   template: `
     <h2>Login</h2>
     <form (ngSubmit)="signInUser()">
@@ -42,6 +45,9 @@ import {
   `
 })
 export class LoginComponent implements OnInit {
+  private router = inject(Router);
+  private store = inject(Store);
+
   username = '';
   password = '';
 
@@ -51,20 +57,36 @@ export class LoginComponent implements OnInit {
   resetCode = '';
   newResetPassword = '';
 
-  constructor(private router: Router) {}
-
   async ngOnInit() {
     try {
       await getCurrentUser();
-      this.router.navigate(['/home']); // redirect if already logged in
-    } catch {}
+      this.router.navigate(['/home']);
+    } catch { }
   }
 
   async signInUser() {
     try {
       await signIn({ username: this.username, password: this.password });
+      const currentUser = await getCurrentUser();
+
+      // fetch may include undefined values
+      const raw = await fetchUserAttributes();
+
+      // normalize to Record<string, string>
+      const attributes = Object.fromEntries(
+        Object.entries(raw).filter(([, v]) => v != null)
+      ) as Record<string, string>;
+
+      this.store.dispatch(
+        loginSuccess({
+          username: currentUser.username,
+          attributes
+        })
+      );
+
       this.router.navigate(['/home']);
     } catch (err) {
+      this.store.dispatch(authError({ message: (err as any).message }));
       alert('Error signing in: ' + (err as any).message);
     }
   }

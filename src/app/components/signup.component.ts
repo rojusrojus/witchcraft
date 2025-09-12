@@ -1,18 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';   // ✅ Router + RouterModule
+import { Router, RouterModule } from '@angular/router';
+import { Store } from '@ngrx/store';
 import {
   signUp,
   confirmSignUp,
   resendSignUpCode,
   signIn,
-  getCurrentUser
+  getCurrentUser,
+  fetchUserAttributes
 } from 'aws-amplify/auth';
+import { loginSuccess, authError } from '../core/store';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [FormsModule, RouterModule],  // ✅ add RouterModule
+  imports: [FormsModule, RouterModule],
   template: `
     <h2>Sign Up</h2>
     <form (ngSubmit)="signUpUser()">
@@ -44,6 +47,9 @@ import {
   `
 })
 export class SignupComponent implements OnInit {
+  private router = inject(Router);
+  private store = inject(Store);
+
   newUsername = '';
   newEmail = '';
   newPassword = '';
@@ -51,13 +57,11 @@ export class SignupComponent implements OnInit {
   confirmationCode = '';
   awaitingConfirmation = false;
 
-  constructor(private router: Router) {}
-
   async ngOnInit() {
     try {
       await getCurrentUser();
-      this.router.navigate(['/home']); // already logged in
-    } catch {}
+      this.router.navigate(['/home']);
+    } catch { }
   }
 
   async signUpUser() {
@@ -73,6 +77,7 @@ export class SignupComponent implements OnInit {
       });
       this.awaitingConfirmation = true;
     } catch (err) {
+      this.store.dispatch(authError({ message: (err as any).message }));
       alert('Error signing up: ' + (err as any).message);
     }
   }
@@ -80,9 +85,26 @@ export class SignupComponent implements OnInit {
   async confirmUser() {
     try {
       await confirmSignUp({ username: this.newUsername, confirmationCode: this.confirmationCode });
+
       await signIn({ username: this.newUsername, password: this.newPassword });
+
+      const currentUser = await getCurrentUser();
+      const raw = await fetchUserAttributes();
+      const attributes = Object.fromEntries(
+        Object.entries(raw).filter(([, v]) => v != null)
+      ) as Record<string, string>;
+
+      this.store.dispatch(
+        loginSuccess({
+          username: currentUser.username,
+          attributes
+        })
+      );
+
       this.router.navigate(['/home']);
+
     } catch (err) {
+      this.store.dispatch(authError({ message: (err as any).message }));
       alert('Error confirming: ' + (err as any).message);
     }
   }
