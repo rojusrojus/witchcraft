@@ -3,18 +3,17 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
-  signIn,
-  resetPassword,
-  confirmResetPassword,
-  getCurrentUser,
-  fetchUserAttributes
+  signIn, resetPassword, confirmResetPassword,
+  getCurrentUser, fetchUserAttributes
 } from 'aws-amplify/auth';
 import { loginSuccess, authError } from '../core/store';
+import { AsyncPipe } from '@angular/common';
+import { selectAuthError } from '../core/selectors';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule, AsyncPipe],
   template: `
     <h2>Login</h2>
     <form (ngSubmit)="signInUser()">
@@ -42,6 +41,10 @@ import { loginSuccess, authError } from '../core/store';
         <button (click)="confirmNewPassword()">Confirm New Password</button>
       </div>
     }
+
+    @if (error$ | async; as err) {
+      <p style="color:red">{{ err }}</p>
+    }
   `
 })
 export class LoginComponent implements OnInit {
@@ -51,6 +54,8 @@ export class LoginComponent implements OnInit {
   username = '';
   password = '';
 
+  error$: any;
+
   showForgotPasswordForm = false;
   forgotUsername = '';
   awaitingPasswordReset = false;
@@ -58,32 +63,22 @@ export class LoginComponent implements OnInit {
   newResetPassword = '';
 
   async ngOnInit() {
-    try {
-      await getCurrentUser();
-      this.router.navigate(['/home']);
-    } catch { }
+    try { await getCurrentUser(); this.router.navigate(['/home']); } catch {}
+    this.error$ = this.store.select(selectAuthError);
   }
 
   async signInUser() {
     try {
       await signIn({ username: this.username, password: this.password });
-      const currentUser = await getCurrentUser();
 
-      // fetch may include undefined values
+      // Get user + attributes, normalize to Record<string,string>
+      const user = await getCurrentUser();
       const raw = await fetchUserAttributes();
-
-      // normalize to Record<string, string>
       const attributes = Object.fromEntries(
         Object.entries(raw).filter(([, v]) => v != null)
       ) as Record<string, string>;
 
-      this.store.dispatch(
-        loginSuccess({
-          username: currentUser.username,
-          attributes
-        })
-      );
-
+      this.store.dispatch(loginSuccess({ username: user.username, attributes }));
       this.router.navigate(['/home']);
     } catch (err) {
       this.store.dispatch(authError({ message: (err as any).message }));
@@ -92,27 +87,14 @@ export class LoginComponent implements OnInit {
   }
 
   async sendResetCode() {
-    try {
-      await resetPassword({ username: this.forgotUsername });
-      this.awaitingPasswordReset = true;
-      alert('We sent a reset code to your email.');
-    } catch (err) {
-      alert('Error sending reset code: ' + (err as any).message);
-    }
+    try { await resetPassword({ username: this.forgotUsername }); this.awaitingPasswordReset = true; alert('We sent a reset code.'); }
+    catch (err) { alert('Error sending reset code: ' + (err as any).message); }
   }
 
   async confirmNewPassword() {
     try {
-      await confirmResetPassword({
-        username: this.forgotUsername,
-        confirmationCode: this.resetCode,
-        newPassword: this.newResetPassword
-      });
-      this.awaitingPasswordReset = false;
-      this.showForgotPasswordForm = false;
-      alert('Password reset successful! Please log in.');
-    } catch (err) {
-      alert('Error resetting password: ' + (err as any).message);
-    }
+      await confirmResetPassword({ username: this.forgotUsername, confirmationCode: this.resetCode, newPassword: this.newResetPassword });
+      this.awaitingPasswordReset = false; this.showForgotPasswordForm = false; alert('Password reset. Please log in.');
+    } catch (err) { alert('Error resetting password: ' + (err as any).message); }
   }
 }
