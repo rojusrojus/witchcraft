@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, Router, RouterLink } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { Store } from '@ngrx/store';
+import { selectIsLoggedIn } from './core/selectors';
+
 
 @Component({
     selector: 'app-root',
@@ -43,14 +46,13 @@ import { AuthService } from './services/auth.service';
 export class AppComponent implements OnInit {
   isLoggedIn = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private store: Store) {}
 
   ngOnInit() {
     // subscribe to login state
-    this.authService.isLoggedIn$.subscribe((state) => {
-      this.isLoggedIn = state;
-
-      if (state && (this.router.url === '/login' || this.router.url === '/signup')) {
+    this.store.select(selectIsLoggedIn).subscribe((loggedIn) => {
+      this.isLoggedIn = loggedIn;
+      if (loggedIn && (this.router.url === '/login' || this.router.url === '/signup')) {
         this.router.navigate(['/home']);
       }
     });
