@@ -1,25 +1,17 @@
 import { createReducer, on, createAction, props } from '@ngrx/store';
 
-// --- Actions ---
+// Actions
 export const loginSuccess = createAction(
   '[Auth] Login Success',
   props<{ username: string; attributes: Record<string, string> }>()
 );
-
 export const logout = createAction('[Auth] Logout');
+export const authError = createAction('[Auth] Error', props<{ message: string }>());
 
-export const authError = createAction(
-  '[Auth] Error',
-  props<{ message: string }>()
-);
-
-// --- State ---
+// State
 export interface AuthState {
   isLoggedIn: boolean;
-  user?: {
-    username: string;
-    attributes: Record<string, string>;
-  };
+  user?: { username: string; attributes: Record<string, string> };
   error?: string;
 }
 
@@ -29,7 +21,7 @@ export const initialAuthState: AuthState = {
   error: undefined
 };
 
-// --- Reducer ---
+// Reducer
 export const authReducer = createReducer(
   initialAuthState,
   on(loginSuccess, (state, { username, attributes }) => ({
@@ -39,8 +31,5 @@ export const authReducer = createReducer(
     error: undefined
   })),
   on(logout, () => initialAuthState),
-  on(authError, (state, { message }) => ({
-    ...state,
-    error: message
-  }))
+  on(authError, (state, { message }) => ({ ...state, error: message }))
 );

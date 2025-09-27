@@ -1,25 +1,31 @@
-// src/app/components/home.component.ts
 import { Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { signOut } from 'aws-amplify/auth';
 import { logout, AuthState } from '../core/store';
-import { AsyncPipe } from '@angular/common'; // ✅ import AsyncPipe
+import { AsyncPipe } from '@angular/common';
+import { selectUser, selectEmail, selectAttributeEntries } from '../core/selectors';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterModule, AsyncPipe], // ✅ add AsyncPipe to imports
+  imports: [RouterModule, AsyncPipe],
   template: `
     <h1>Welcome Home 🎉</h1>
 
     @if (user$ | async; as user) {
-      <p>Hello, {{ user.username }} ({{ user.attributes['email'] }})</p>
+      <p>
+        Hello, {{ user.username }}
+        (@if (email$ | async; as email) { {{ email }} } @else { — })
+      </p>
+
       <h3>All Attributes:</h3>
       <ul>
-        @for (attr of attributeKeys(user); track attr) {
-          <li>{{ attr }}: {{ user.attributes[attr] }}</li>
+        @if (attributeEntries$ | async; as entries) {
+          @for (pair of entries; track pair[0]) {
+            <li>{{ pair[0] }}: {{ pair[1] }}</li>
+          }
         }
       </ul>
     }
@@ -31,11 +37,9 @@ export class HomeComponent {
   private store = inject(Store<{ auth: AuthState }>);
   private router = inject(Router);
 
-  user$: Observable<AuthState['user']> = this.store.select((state) => state.auth.user);
-
-  attributeKeys(user: { attributes: Record<string, string> }): string[] {
-    return Object.keys(user.attributes);
-  }
+  user$ = this.store.select(selectUser);
+  email$ = this.store.select(selectEmail);
+  attributeEntries$ = this.store.select(selectAttributeEntries);
 
   async logoutUser() {
     await signOut();
