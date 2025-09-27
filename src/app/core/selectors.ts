@@ -1,8 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AuthState } from './store';
+import { AuthState, authFeatureKey } from './store';
 
 // Feature selector
-export const selectAuth = createFeatureSelector<AuthState>('auth');
+export const selectAuth = createFeatureSelector<AuthState>(authFeatureKey);
 
 // Primitive selectors
 export const selectIsLoggedIn = createSelector(selectAuth, (s) => s.isLoggedIn);
