@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { getCurrentUser, signOut } from 'aws-amplify/auth';
+import {
+  signIn,
+  signOut,
+  getCurrentUser,
+  fetchAuthSession
+} from 'aws-amplify/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -20,8 +25,23 @@ export class AuthService {
     }
   }
 
+  async login(username: string, password: string) {
+    const result = await signIn({ username, password });
+    if (result.isSignedIn) this.loggedIn.next(true);
+    return result;
+  }
+
   async logout() {
     await signOut();
     this.loggedIn.next(false);
+  }
+
+  async getAccessToken(): Promise<string | null> {
+    try {
+      const session = await fetchAuthSession();
+      return session.tokens?.accessToken?.toString() || null;
+    } catch {
+      return null;
+    }
   }
 }

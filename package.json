@@ -6,7 +6,13 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "db:up": "cd db && DBMATE_NO_DOTENV=0 dbmate up",
+    "db:down": "cd db && DBMATE_NO_DOTENV=0 dbmate down -s 1",
+    "db:new": "cd db && DBMATE_NO_DOTENV=0 dbmate new",
+    "db:reset": "cd db && DBMATE_NO_DOTENV=0 dbmate drop && DBMATE_NO_DOTENV=0 dbmate up",
+    "db:status": "cd db && DBMATE_NO_DOTENV=0 dbmate status",
+    "db:up:docker": "cd db && docker run --rm --env-file .env -v $PWD:/db -w /db ghcr.io/amacneil/dbmate:latest up"
   },
   "private": true,
   "dependencies": {
@@ -22,7 +28,9 @@
     "@ngrx/effects": "^20.0.1",
     "@ngrx/store": "^20.0.1",
     "@ngrx/store-devtools": "^20.0.1",
+    "@types/pg": "^8.15.5",
     "aws-amplify": "^6.15.6",
+    "pg": "^8.16.3",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.1"
